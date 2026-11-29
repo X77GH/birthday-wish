@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>杨淑媚 生日快乐 🎂</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;800;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Noto Sans SC", -apple-system, "PingFang SC", sans-serif;
+    background: linear-gradient(160deg, #ffe9f1 0%, #f3e9ff 55%, #e7f3ff 100%);
+    overflow: hidden;
+    color: #5a3a4a;
+    position: relative;
+  }
+
+  /* 背景漂浮卡片氛围层 */
+  .bg-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .bg-card {
+    position: absolute;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: rgba(90, 58, 74, .55);
+    box-shadow: 0 6px 18px rgba(180, 120, 160, .15);
+    animation: drift 9s ease-in-out infinite;
+    white-space: nowrap;
+  }
+  @keyframes drift {
+    0%,100% { transform: translateY(0) rotate(var(--r)); }
+    50% { transform: translateY(-16px) rotate(var(--r)); }
+  }
+
+  .stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .top-tag {
+    font-size: 13px;
+    letter-spacing: 8px;
+    color: #e65a8a;
+    margin-bottom: 6px;
+    opacity: .85;
+  }
+
+  /* 爱心卡片区域 */
+  .heart-area {
+    position: relative;
+    width: min(86vw, 330px);
+    height: min(62vw, 240px);
+  }
+
+  .mini-card {
+    position: absolute;
+    width: 70px;
+    min-height: 36px;
+    padding: 5px 7px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 500;
+    box-shadow: 0 6px 16px rgba(180, 120, 160, .22);
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0) rotate(var(--rr));
+    transition: transform .5s cubic-bezier(.2, 1.5, .4, 1), opacity .4s ease;
+    will-change: transform, opacity;
+  }
+  .mini-card.in { opacity: 1; transform: translate(0,0) scale(1) rotate(var(--rr)); }
+
+  /* 中心主卡片 */
+  .main-card {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(.5);
+    z-index: 5;
+    width: 196px;
+    padding: 22px 18px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid rgba(255, 158, 199, .4);
+    box-shadow: 0 18px 50px rgba(230, 90, 138, .3);
+    text-align: center;
+    opacity: 0;
+    transition: transform .55s cubic-bezier(.2, 1.5, .4, 1), opacity .4s ease;
+  }
+  .main-card.in { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .main-card .heart { font-size: 24px; }
+  .main-card h1 {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin: 8px 0 8px;
+    color: #d6336c;
+  }
+  .main-card .sub { font-size: 12px; font-weight: 300; color: #8a6a7a; letter-spacing: 1px; }
+  .main-card .en { margin-top: 8px; font-size: 10px; letter-spacing: 3px; color: #e65a8a; opacity: .7; }
+
+  /* ===== 生日蛋糕 ===== */
+  .cake-box {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(24px) scale(.8);
+    transition: transform .6s cubic-bezier(.2, 1.4, .4, 1), opacity .5s ease;
+  }
+  .cake-box.in { opacity: 1; transform: translateY(0) scale(1); }
+
+  .candles { display: flex; gap: 16px; z-index: 3; }
+  .candle {
+    width: 9px; height: 30px;
+    background: repeating-linear-gradient(45deg, #fff 0 5px, #ff6b9d 5px 10px);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+  }
+  .flame {
+    position: absolute;
+    left: 50%; top: -16px;
+    transform: translateX(-50%);
+    width: 11px; height: 16px;
+    background: radial-gradient(circle at 50% 80%, #fff6a5 0%, #ffb703 55%, #ff5722 100%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: flicker .35s ease-in-out infinite alternate;
+    box-shadow: 0 0 14px 4px rgba(255, 183, 3, .6);
+  }
+  @keyframes flicker {
+    from { transform: translateX(-50%) scale(1) rotate(-3deg); }
+    to   { transform: translateX(-50%) scale(1.12) rotate(3deg); }
+  }
+
+  .cake { width: 150px; }
+  .layer {
+    width: 140px; height: 38px;
+    margin: 0 auto;
+    border-radius: 10px 10px 0 0;
+    position: relative;
+  }
+  .layer.top {
+    width: 104px; height: 32px;
+    background: linear-gradient(180deg, #ffb3c6, #ff758f);
+  }
+  .layer.mid { background: linear-gradient(180deg, #ffd6a5, #ff9e6d); }
+  .layer.bot { background: linear-gradient(180deg, #c8b6ff, #9d8bdc); border-radius: 10px 10px 6px 6px; }
+  .icing {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 14px; background: #fff; opacity: .9; border-radius: 10px 10px 0 0;
+  }
+  .plate {
+    width: 168px; height: 14px;
+    background: rgba(255,255,255,.5);
+    border-radius: 50%;
+    margin: 0 auto;
+  }
+
+  /* 蜡烛熄灭 */
+  .candle { cursor: pointer; }
+  .candle .smoke {
+    position: absolute; left: 50%; top: -14px;
+    width: 7px; height: 12px;
+    border-left: 2px dashed rgba(120,120,120,.6);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  .candle.out .flame { display: none; }
+  .candle.out .smoke { animation: smokeUp 1.6s ease-out forwards; }
+  @keyframes smokeUp {
+    0% { opacity: .8; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-28px) scale(1.6); }
+  }
+
+  /* ===== 许愿弹窗 ===== */
+  .modal {
+    position: fixed; inset: 0; z-index: 20;
+    display: none; align-items: center; justify-content: center;
+    padding: 26px;
+    background: rgba(90, 58, 74, .45);
+    backdrop-filter: blur(6px);
+  }
+  .modal.show { display: flex; animation: fadeIn .45s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .wish-card {
+    width: 100%; max-width: 320px;
+    padding: 34px 24px 28px;
+    border-radius: 24px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 20px 60px rgba(230, 90, 138, .35);
+    text-align: center;
+    animation: pop .5s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  @keyframes pop {
+    0% { transform: scale(.6) translateY(30px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .wish-card .big { font-size: 38px; }
+  .wish-card h2 {
+    font-family: "Noto Serif SC", serif;
+    font-weight: 900; font-size: 24px;
+    margin: 12px 0 6px; color: #d6336c; letter-spacing: 2px;
+  }
+  .wish-card .sub { font-size: 12px; letter-spacing: 3px; color: #e65a8a; opacity: .75; }
+  .wish-card p {
+    margin-top: 18px; font-size: 15px; line-height: 2.1; font-weight: 300; color: #5a3a4a;
+  }
+  .wish-card button {
+    margin-top: 24px; padding: 12px 32px;
+    border: 1px solid rgba(255,158,199,.6);
+    background: linear-gradient(135deg, #ff5f8f, #e6396b);
+    color: #fff; border-radius: 30px; font-size: 15px; letter-spacing: 3px;
+    box-shadow: 0 8px 22px rgba(230, 57, 107, .4);
+  }
+
+  .replay {
+    margin-top: 16px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #b57593;
+    opacity: .8;
+    z-index: 3;
+  }
+
+  /* 背景音乐按钮 */
+  .music-btn {
+    position: fixed;
+    top: 16px; right: 16px;
+    z-index: 30;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 158, 199, .5);
+    background: rgba(255, 255, 255, .85);
+    box-shadow: 0 6px 18px rgba(230, 90, 138, .25);
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .music-btn.playing { animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgLayer"></div>
+
+<audio id="bgMusic" loop preload="auto" autoplay src="assets/birthday.mp3"></audio>
+<button class="music-btn" id="musicBtn" aria-label="背景音乐">🎵</button>
+
+<div class="stage">
+  <div class="top-tag">♡ HAPPY BIRTHDAY ♡</div>
+  <div class="heart-area" id="heartArea"></div>
+
+  <div class="cake-box" id="cakeBox">
+    <div class="candles" id="candles">
+      <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+      <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+      <div class="candle"><div class="flame"></div><div class="smoke"></div></div>
+    </div>
+    <div class="cake">
+      <div class="layer top"><div class="icing"></div></div>
+      <div class="layer mid"><div class="icing"></div></div>
+      <div class="layer bot"><div class="icing"></div></div>
+    </div>
+    <div class="plate"></div>
+  </div>
+
+  <div class="replay" id="replay">👆 点击蜡烛吹灭许愿</div>
+</div>
+
+<div class="modal" id="wishModal">
+  <div class="wish-card">
+    <div class="big">🎂</div>
+    <h2>许愿成功</h2>
+    <div class="sub">MAKE A WISH</div>
+    <p>愿杨淑媚新的一岁<br>所求皆如愿，所行皆坦途<br>平安喜乐，万事胜意<br>星光璀璨，前路光明 ✨</p>
+    <button onclick="closeWish()">收下祝福</button>
+  </div>
+</div>
+
+<script>
+  const wishes = [
+    "生日快乐", "岁岁平安", "所求皆如愿", "愿你天天开心", "把星河送给你",
+    "愿被世界温柔以待", "所有期待都如愿", "今天属于你", "日子温柔又闪亮",
+    "愿你一直闪闪发光", "好运常伴左右", "愿你万事顺意", "心里有光", "眼中有爱",
+    "平安喜乐", "得偿所愿", "前程似锦", "笑口常开", "万事顺遂", "幸福常伴",
+    "今天你最大", "温柔又勇敢", "一路繁花", "所愿皆成", "星光不负",
+    "余生皆甜", "喜乐长安", "好事发生", "美梦成真", "被爱包围",
+    "未来可期", "暴富暴美", "健康常在", "无疾无忧", "好运连连",
+    "阳光万里", "所愿皆甜", "一路生花", "平安顺遂", "喜乐安康",
+    "童心未泯", "岁岁欢喜", "心想事成", "诸事顺利", "甜甜蜜蜜",
+    "好梦常圆", "幸运常伴", "岁岁常欢愉", "年年皆胜意", "愿你常开心"
+  ];
+
+  const palette = [
+    "rgba(255, 209, 232, .9)", "rgba(200, 182, 255, .9)", "rgba(173, 216, 255, .9)",
+    "rgba(173, 232, 209, .9)", "rgba(255, 231, 178, .9)", "rgba(255, 190, 190, .9)",
+    "rgba(224, 207, 255, .9)", "rgba(198, 235, 255, .9)"
+  ];
+
+  const area = document.getElementById('heartArea');
+  const cakeBox = document.getElementById('cakeBox');
+  const W = () => area.clientWidth;
+  const H = () => area.clientHeight;
+
+  function heartPoint(t, scale = 1) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return { x: (x / 16) * scale, y: (-y / 17) * scale };
+  }
+
+  function resetCandles() {
+    document.querySelectorAll('.candle').forEach(c => c.classList.remove('out'));
+    blown = 0;
+  }
+
+  function build() {
+    area.querySelectorAll('.mini-card, .main-card').forEach(e => e.remove());
+    cakeBox.classList.remove('in');
+    resetCandles();
+    wishModal.classList.remove('show');
+
+    const cards = [];
+    const N = wishes.length;
+
+    const outlineCount = Math.round(N * 0.72);
+    for (let i = 0; i < outlineCount; i++) {
+      const t = (i / outlineCount) * Math.PI * 2;
+      cards.push({ p: heartPoint(t, 1), text: wishes[i], idx: i });
+    }
+    for (let i = outlineCount; i < N; i++) {
+      const t = Math.random() * Math.PI * 2;
+      cards.push({ p: heartPoint(t, 0.55), text: wishes[i], idx: i });
+    }
+
+    cards.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'mini-card';
+      el.textContent = c.text;
+      el.style.background = palette[c.idx % palette.length];
+      const px = W() / 2 + c.p.x * (W() / 2 - 38);
+      const py = H() / 2 + c.p.y * (H() / 2 - 34);
+      el.style.left = (px - 35) + 'px';
+      el.style.top = (py - 18) + 'px';
+      el.style.setProperty('--rr', (Math.random() * 16 - 8).toFixed(1) + 'deg');
+      el.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+      el.style.setProperty('--dy', (Math.random() * 80 - 40) + 'px');
+      area.appendChild(el);
+      setTimeout(() => el.classList.add('in'), 200 + c.idx * 90);
+    });
+
+    const main = document.createElement('div');
+    main.className = 'main-card';
+    main.innerHTML =
+      '<div class="heart">❤️</div>' +
+      '<h1>杨淑媚 生日快乐</h1>' +
+      '<div class="sub">希望你天天开心，永远幸福</div>' +
+      '<div class="en">HAPPY BIRTHDAY</div>';
+    area.appendChild(main);
+    setTimeout(() => main.classList.add('in'), 200 + N * 90 + 150);
+
+    // 卡片全部弹出后，生日蛋糕登场
+    setTimeout(() => cakeBox.classList.add('in'), 200 + N * 90 + 350);
+  }
+
+  function buildBg() {
+    const bg = document.getElementById('bgLayer');
+    bg.innerHTML = '';
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement('div');
+      el.className = 'bg-card';
+      el.textContent = wishes[i % wishes.length];
+      el.style.background = palette[i % palette.length];
+      el.style.left = Math.random() * 85 + '%';
+      el.style.top = Math.random() * 90 + '%';
+      el.style.setProperty('--r', (Math.random() * 14 - 7).toFixed(1) + 'deg');
+      el.style.animationDelay = (Math.random() * 5) + 's';
+      bg.appendChild(el);
+    }
+  }
+
+  let blown = 0;
+  const wishModal = document.getElementById('wishModal');
+  const candleEls = document.querySelectorAll('.candle');
+
+  candleEls.forEach(c => {
+    c.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (c.classList.contains('out')) return;
+      c.classList.add('out');
+      blown++;
+      if (blown === candleEls.length) {
+        setTimeout(() => wishModal.classList.add('show'), 700);
+      }
+    });
+  });
+
+  function closeWish() {
+    wishModal.classList.remove('show');
+    resetCandles();
+  }
+  wishModal.addEventListener('click', e => e.stopPropagation());
+
+  /* ===== 背景音乐 ===== */
+  const bgMusic = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+
+  function syncBtn() {
+    if (bgMusic.paused) {
+      musicBtn.classList.remove('playing');
+      musicBtn.textContent = '🔇';
+    } else {
+      musicBtn.classList.add('playing');
+      musicBtn.textContent = '🎵';
+    }
+  }
+  bgMusic.addEventListener('play', syncBtn);
+  bgMusic.addEventListener('pause', syncBtn);
+
+  function tryPlay() {
+    bgMusic.play().catch(() => {});
+  }
+
+  // 尝试打开即自动播放；被浏览器拦截时，首次点击/触摸页面后自动起播
+  tryPlay();
+  const unlock = () => {
+    tryPlay();
+    document.removeEventListener('pointerdown', unlock);
+    document.removeEventListener('touchstart', unlock);
+    document.removeEventListener('click', unlock);
+  };
+  document.addEventListener('pointerdown', unlock);
+  document.addEventListener('touchstart', unlock);
+  document.addEventListener('click', unlock);
+
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (bgMusic.paused) {
+      tryPlay();
+    } else {
+      bgMusic.pause();
+    }
+  });
+
+  buildBg();
+  build();
+
+  document.body.addEventListener('click', () => build());
+  window.addEventListener('resize', () => build());
+</script>
+</body>
+</html>
