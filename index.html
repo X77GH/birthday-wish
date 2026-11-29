@@ -55,24 +55,24 @@
   /* 爱心卡片区域 */
   .heart-area {
     position: relative;
-    width: min(86vw, 330px);
-    height: min(62vw, 240px);
+    width: min(90vw, 360px);
+    height: min(66vw, 260px);
   }
 
   .mini-card {
     position: absolute;
-    width: 70px;
-    min-height: 36px;
-    padding: 5px 7px;
-    border-radius: 11px;
+    width: 56px;
+    min-height: 28px;
+    padding: 3px 5px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: 10px;
-    line-height: 1.3;
+    font-size: 8.5px;
+    line-height: 1.25;
     font-weight: 500;
-    box-shadow: 0 6px 16px rgba(180, 120, 160, .22);
+    box-shadow: 0 4px 12px rgba(180, 120, 160, .2);
     opacity: 0;
     transform: translate(var(--dx), var(--dy)) scale(0) rotate(var(--rr));
     transition: transform .5s cubic-bezier(.2, 1.5, .4, 1), opacity .4s ease;
@@ -300,7 +300,17 @@
     "未来可期", "暴富暴美", "健康常在", "无疾无忧", "好运连连",
     "阳光万里", "所愿皆甜", "一路生花", "平安顺遂", "喜乐安康",
     "童心未泯", "岁岁欢喜", "心想事成", "诸事顺利", "甜甜蜜蜜",
-    "好梦常圆", "幸运常伴", "岁岁常欢愉", "年年皆胜意", "愿你常开心"
+    "好梦常圆", "幸运常伴", "岁岁常欢愉", "年年皆胜意", "愿你常开心",
+    "好运降临", "福气满满", "喜乐无忧", "财源广进", "身体健康",
+    "万事亨通", "如意吉祥", "笑容常在", "学业有成", "事业腾飞",
+    "家庭美满", "春风得意", "步步高升", "诸事顺遂", "甜蜜相伴",
+    "好梦连连", "幸运加持", "向阳而生", "逐光而行", "一往无前",
+    "乘风破浪", "温柔长存", "快乐加倍", "幸福绵长", "平安无恙",
+    "愿你欢喜", "岁岁安康", "年年顺遂", "梦想开花", "未来光明",
+    "山海可平", "初心不改", "热情不灭", "元气满满", "喜乐相随",
+    "福气东来", "吉祥如意", "自在随心", "明朗大方", "被世界偏爱",
+    "步步生花", "快乐常伴", "万事称心", "福暖四季", "顺遂无忧",
+    "欢喜相伴", "好运常在", "温暖如初", "前程坦荡", "所愿皆安"
   ];
 
   const palette = [
@@ -351,13 +361,13 @@
       el.style.background = palette[c.idx % palette.length];
       const px = W() / 2 + c.p.x * (W() / 2 - 38);
       const py = H() / 2 + c.p.y * (H() / 2 - 34);
-      el.style.left = (px - 35) + 'px';
-      el.style.top = (py - 18) + 'px';
+      el.style.left = (px - 28) + 'px';
+      el.style.top = (py - 14) + 'px';
       el.style.setProperty('--rr', (Math.random() * 16 - 8).toFixed(1) + 'deg');
       el.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
       el.style.setProperty('--dy', (Math.random() * 80 - 40) + 'px');
       area.appendChild(el);
-      setTimeout(() => el.classList.add('in'), 200 + c.idx * 90);
+      setTimeout(() => el.classList.add('in'), 200 + c.idx * 45);
     });
 
     const main = document.createElement('div');
@@ -368,10 +378,10 @@
       '<div class="sub">希望你天天开心，永远幸福</div>' +
       '<div class="en">HAPPY BIRTHDAY</div>';
     area.appendChild(main);
-    setTimeout(() => main.classList.add('in'), 200 + N * 90 + 150);
+    setTimeout(() => main.classList.add('in'), 200 + N * 45 + 150);
 
     // 卡片全部弹出后，生日蛋糕登场
-    setTimeout(() => cakeBox.classList.add('in'), 200 + N * 90 + 350);
+    setTimeout(() => cakeBox.classList.add('in'), 200 + N * 45 + 350);
   }
 
   function buildBg() {
