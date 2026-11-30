@@ -291,6 +291,7 @@
     width: 9px;
     height: 14px;
     pointer-events: none;
+    will-change: transform, opacity;
     animation: confettiFall linear forwards;
   }
   .confetti.circle { border-radius: 50%; height: 9px; }
@@ -315,31 +316,19 @@
     0%   { transform: translateY(0); opacity: 1; }
     100% { transform: translateY(-58vh); opacity: .9; }
   }
-  /* 七彩祥云式烟花：朦胧发光、膨胀成雾 */
-  .fw-cloud {
-    position: fixed;
-    z-index: 13;
-    border-radius: 50%;
-    filter: blur(8px);
-    background: radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,0) 70%);
-    animation: cloudPuff 1.5s ease-out forwards;
-    pointer-events: none;
-  }
-  @keyframes cloudPuff {
-    0%   { transform: scale(.3); opacity: .9; }
-    100% { transform: scale(2.4); opacity: 0; }
-  }
+  /* 正常烟花：光点放射绽放 */
   .fw-spark {
     position: fixed;
     z-index: 14;
+    width: 5px; height: 5px;
     border-radius: 50%;
-    filter: blur(3px);
-    animation: sparkCloud 1.5s ease-out forwards;
+    will-change: transform, opacity;
+    animation: sparkFly 1.1s ease-out forwards;
     pointer-events: none;
   }
-  @keyframes sparkCloud {
-    0%   { transform: translate(0, 0) scale(.6); opacity: .9; }
-    100% { transform: translate(var(--dx, 0), var(--dy, 0)) scale(2.8); opacity: 0; }
+  @keyframes sparkFly {
+    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.4); opacity: 0; }
   }
 </style>
 </head>
@@ -534,7 +523,7 @@
   const candleEls = document.querySelectorAll('.candle');
 
   // 满屏礼花
-  function launchConfetti(count = 150) {
+  function launchConfetti(count = 100) {
     const colors = ['#ff5f8f', '#ffd166', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ff9a9e', '#ffe27a', '#ff8fab', '#a0c4ff'];
     for (let i = 0; i < count; i++) {
       const c = document.createElement('div');
@@ -545,48 +534,33 @@
       c.style.width = (6 + Math.random() * 7) + 'px';
       c.style.height = circle ? (6 + Math.random() * 5) + 'px' : (10 + Math.random() * 9) + 'px';
       c.style.setProperty('--dx', (Math.random() * 180 - 90) + 'px');
-      c.style.animationDuration = (2.4 + Math.random() * 2.6) + 's';
-      c.style.animationDelay = (Math.random() * 1) + 's';
+      const dur = 2.4 + Math.random() * 2.6;
+      const delay = Math.random() * 1;
+      c.style.animationDuration = dur + 's';
+      c.style.animationDelay = delay + 's';
       document.body.appendChild(c);
-      setTimeout(() => c.remove(), 6500);
+      setTimeout(() => c.remove(), (dur + delay) * 1000 + 200);
     }
   }
 
-  // 七彩祥云式烟花爆炸
+  // 正常烟花爆炸：光点放射
   function explode(xPct, yPct) {
-    const rainbow = ['#ff5f6d', '#ffc371', '#fff3a0', '#95e1d3', '#7bdff2', '#a0c4ff', '#c8b6ff', '#ff8fab'];
+    const colors = ['#ffd166', '#ff5f8f', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ffe27a'];
     const cx = window.innerWidth * xPct / 100;
     const cy = window.innerHeight * yPct / 100;
-
-    // 中心一团亮云
-    const cloud = document.createElement('div');
-    cloud.className = 'fw-cloud';
-    const cSize = 90 + Math.random() * 40;
-    cloud.style.width = cSize + 'px';
-    cloud.style.height = cSize + 'px';
-    cloud.style.left = (cx - cSize / 2) + 'px';
-    cloud.style.top = (cy - cSize / 2) + 'px';
-    document.body.appendChild(cloud);
-    setTimeout(() => cloud.remove(), 1600);
-
-    // 七彩云雾团向外漫开
-    const N = 24;
+    const N = 18;
     for (let i = 0; i < N; i++) {
       const a = (i / N) * Math.PI * 2;
-      const dist = 45 + Math.random() * 70;
+      const dist = 55 + Math.random() * 65;
       const s = document.createElement('div');
       s.className = 'fw-spark';
-      const sz = 12 + Math.random() * 12;
-      s.style.width = sz + 'px';
-      s.style.height = sz + 'px';
       s.style.left = cx + 'px';
       s.style.top = cy + 'px';
-      s.style.background = rainbow[i % rainbow.length];
-      s.style.opacity = '.85';
+      s.style.background = colors[i % colors.length];
       s.style.setProperty('--dx', Math.cos(a) * dist + 'px');
       s.style.setProperty('--dy', Math.sin(a) * dist + 'px');
       document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1600);
+      setTimeout(() => s.remove(), 1200);
     }
   }
   function launchFireworks(n = 6) {
@@ -610,11 +584,11 @@
       c.classList.add('out');
       blown++;
       if (blown === candleEls.length) {
-        launchConfetti(150);
-        setTimeout(() => launchConfetti(100), 500);
-        setTimeout(() => launchConfetti(80), 1000);
-        launchFireworks(6);
-        setTimeout(() => launchFireworks(5), 600);
+        launchConfetti(100);
+        setTimeout(() => launchConfetti(70), 500);
+        setTimeout(() => launchConfetti(40), 1000);
+        launchFireworks(4);
+        setTimeout(() => launchFireworks(3), 600);
         setTimeout(() => wishModal.classList.add('show'), 2000);
       }
     });
