@@ -94,17 +94,18 @@
 
   .mini-card {
     position: absolute;
-    width: 56px;
-    min-height: 28px;
-    padding: 3px 5px;
+    width: 58px;
+    min-height: 30px;
+    padding: 4px 6px;
     border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: 8.5px;
-    line-height: 1.25;
-    font-weight: 500;
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #43273a;
     box-shadow: 0 4px 12px rgba(180, 120, 160, .2);
     opacity: 0;
     transform: translate(var(--dx), var(--dy)) scale(0) rotate(var(--rr));
@@ -449,7 +450,7 @@
       el.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
       el.style.setProperty('--dy', (Math.random() * 80 - 40) + 'px');
       area.appendChild(el);
-      setTimeout(() => el.classList.add('in'), 200 + c.idx * 45);
+      setTimeout(() => el.classList.add('in'), 200 + c.idx * 65);
     });
 
     const main = document.createElement('div');
@@ -460,10 +461,10 @@
       '<div class="sub">希望你天天开心，永远幸福</div>' +
       '<div class="en">HAPPY BIRTHDAY</div>';
     area.appendChild(main);
-    setTimeout(() => main.classList.add('in'), 200 + N * 45 + 150);
+    setTimeout(() => main.classList.add('in'), 200 + N * 65 + 150);
 
     // 卡片全部弹出后，生日蛋糕登场
-    setTimeout(() => cakeBox.classList.add('in'), 200 + N * 45 + 350);
+    setTimeout(() => cakeBox.classList.add('in'), 200 + N * 65 + 350);
   }
 
   function buildBg() {
