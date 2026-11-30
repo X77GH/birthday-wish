@@ -315,17 +315,31 @@
     0%   { transform: translateY(0); opacity: 1; }
     100% { transform: translateY(-58vh); opacity: .9; }
   }
+  /* 七彩祥云式烟花：朦胧发光、膨胀成雾 */
+  .fw-cloud {
+    position: fixed;
+    z-index: 13;
+    border-radius: 50%;
+    filter: blur(8px);
+    background: radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,0) 70%);
+    animation: cloudPuff 1.5s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes cloudPuff {
+    0%   { transform: scale(.3); opacity: .9; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
   .fw-spark {
     position: fixed;
     z-index: 14;
-    width: 5px; height: 5px;
     border-radius: 50%;
-    animation: sparkFly 0.95s ease-out forwards;
+    filter: blur(3px);
+    animation: sparkCloud 1.5s ease-out forwards;
     pointer-events: none;
   }
-  @keyframes sparkFly {
-    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.35); opacity: 0; }
+  @keyframes sparkCloud {
+    0%   { transform: translate(0, 0) scale(.6); opacity: .9; }
+    100% { transform: translate(var(--dx, 0), var(--dy, 0)) scale(2.8); opacity: 0; }
   }
 </style>
 </head>
@@ -538,24 +552,41 @@
     }
   }
 
-  // 烟花爆炸
+  // 七彩祥云式烟花爆炸
   function explode(xPct, yPct) {
-    const colors = ['#ffd166', '#ff5f8f', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ffe27a'];
+    const rainbow = ['#ff5f6d', '#ffc371', '#fff3a0', '#95e1d3', '#7bdff2', '#a0c4ff', '#c8b6ff', '#ff8fab'];
     const cx = window.innerWidth * xPct / 100;
     const cy = window.innerHeight * yPct / 100;
-    const N = 20;
+
+    // 中心一团亮云
+    const cloud = document.createElement('div');
+    cloud.className = 'fw-cloud';
+    const cSize = 90 + Math.random() * 40;
+    cloud.style.width = cSize + 'px';
+    cloud.style.height = cSize + 'px';
+    cloud.style.left = (cx - cSize / 2) + 'px';
+    cloud.style.top = (cy - cSize / 2) + 'px';
+    document.body.appendChild(cloud);
+    setTimeout(() => cloud.remove(), 1600);
+
+    // 七彩云雾团向外漫开
+    const N = 24;
     for (let i = 0; i < N; i++) {
       const a = (i / N) * Math.PI * 2;
-      const dist = 60 + Math.random() * 80;
+      const dist = 45 + Math.random() * 70;
       const s = document.createElement('div');
       s.className = 'fw-spark';
+      const sz = 12 + Math.random() * 12;
+      s.style.width = sz + 'px';
+      s.style.height = sz + 'px';
       s.style.left = cx + 'px';
       s.style.top = cy + 'px';
-      s.style.background = colors[i % colors.length];
+      s.style.background = rainbow[i % rainbow.length];
+      s.style.opacity = '.85';
       s.style.setProperty('--dx', Math.cos(a) * dist + 'px');
       s.style.setProperty('--dy', Math.sin(a) * dist + 'px');
       document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1100);
+      setTimeout(() => s.remove(), 1600);
     }
   }
   function launchFireworks(n = 6) {
