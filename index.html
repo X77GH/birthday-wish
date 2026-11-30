@@ -11,6 +11,7 @@
   body {
     font-family: "Noto Sans SC", -apple-system, "PingFang SC", sans-serif;
     background:
+      linear-gradient(115deg, transparent 28%, rgba(150, 120, 230, .16) 45%, rgba(120, 180, 255, .14) 55%, transparent 72%),
       radial-gradient(ellipse 60% 40% at 22% 12%, rgba(126, 84, 214, .38), transparent 62%),
       radial-gradient(ellipse 50% 35% at 82% 28%, rgba(80, 120, 220, .30), transparent 60%),
       radial-gradient(ellipse 70% 50% at 50% 85%, rgba(200, 80, 160, .18), transparent 60%),
@@ -37,10 +38,11 @@
   /* 流星 */
   .meteor {
     position: absolute;
-    width: 130px;
-    height: 2px;
+    width: 160px;
+    height: 2.5px;
     border-radius: 2px;
-    background: linear-gradient(90deg, #fff, rgba(255,255,255,0));
+    background: linear-gradient(90deg, #fff, rgba(180, 210, 255, .8), rgba(255,255,255,0));
+    box-shadow: 0 0 6px 1px rgba(200, 220, 255, .6);
     animation: meteorFall linear forwards;
     pointer-events: none;
   }
@@ -331,6 +333,21 @@
     0%   { transform: translate(0, 0) scale(1); opacity: 1; }
     100% { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.4); opacity: 0; }
   }
+  /* 烟花中心闪光 */
+  .fw-flash {
+    position: fixed;
+    z-index: 13;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 18px 6px rgba(255, 240, 200, .8);
+    animation: flashPop .5s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes flashPop {
+    0%   { transform: scale(.4); opacity: 1; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -487,9 +504,9 @@
   function buildStars() {
     const box = document.getElementById('stars');
     const starColors = ['#ffffff', '#ffe9a8', '#cfe4ff', '#e8d8ff', '#ffd6e8'];
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 185; i++) {
       const s = document.createElement('div');
-      const bright = Math.random() < 0.18;
+      const bright = Math.random() < 0.24;
       s.className = 'star' + (bright ? ' bright' : '');
       const size = bright ? 2.5 + Math.random() * 2 : 1 + Math.random() * 2.2;
       s.style.width = size + 'px';
@@ -504,7 +521,7 @@
   }
 
   // 流星划过
-  function spawnMeteor() {
+  function spawnOneMeteor() {
     const box = document.getElementById('stars');
     const m = document.createElement('div');
     m.className = 'meteor';
@@ -513,6 +530,10 @@
     m.style.animationDuration = (0.9 + Math.random() * 0.6) + 's';
     box.appendChild(m);
     setTimeout(() => m.remove(), 1600);
+  }
+  function spawnMeteor() {
+    spawnOneMeteor();
+    if (Math.random() < 0.3) setTimeout(spawnOneMeteor, 250);
   }
   function startMeteors() {
     spawnMeteor();
@@ -544,17 +565,30 @@
     }
   }
 
-  // 正常烟花爆炸：光点放射
+  // 正常烟花爆炸：中心闪光 + 彩色光点放射
   function explode(xPct, yPct) {
-    const colors = ['#ffd166', '#ff5f8f', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ffe27a'];
+    const colors = ['#ffd166', '#ff5f8f', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ffe27a', '#ff8fab', '#a0c4ff'];
     const cx = window.innerWidth * xPct / 100;
     const cy = window.innerHeight * yPct / 100;
-    const N = 18;
+
+    // 中心白光一闪
+    const flash = document.createElement('div');
+    flash.className = 'fw-flash';
+    flash.style.left = (cx - 13) + 'px';
+    flash.style.top = (cy - 13) + 'px';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 600);
+
+    const N = 22;
     for (let i = 0; i < N; i++) {
       const a = (i / N) * Math.PI * 2;
-      const dist = 55 + Math.random() * 65;
+      const dist = 55 + Math.random() * 70;
       const s = document.createElement('div');
       s.className = 'fw-spark';
+      const big = Math.random() < 0.3;
+      const sz = big ? 7 : 5;
+      s.style.width = sz + 'px';
+      s.style.height = sz + 'px';
       s.style.left = cx + 'px';
       s.style.top = cy + 'px';
       s.style.background = colors[i % colors.length];
@@ -588,8 +622,8 @@
         launchConfetti(100);
         setTimeout(() => launchConfetti(70), 500);
         setTimeout(() => launchConfetti(40), 1000);
-        launchFireworks(4);
-        setTimeout(() => launchFireworks(3), 600);
+        launchFireworks(5);
+        setTimeout(() => launchFireworks(4), 600);
         setTimeout(() => wishModal.classList.add('show'), 2000);
       }
     });
