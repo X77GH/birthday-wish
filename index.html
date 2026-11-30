@@ -298,6 +298,35 @@
     0%   { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 1; }
     100% { transform: translateY(110vh) translateX(var(--dx, 0px)) rotate(720deg); opacity: .85; }
   }
+
+  /* 烟花爆炸 */
+  .fw {
+    position: fixed;
+    bottom: -10px;
+    z-index: 14;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 2px rgba(255,220,150,.8);
+    animation: fwRise 0.9s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes fwRise {
+    0%   { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-58vh); opacity: .9; }
+  }
+  .fw-spark {
+    position: fixed;
+    z-index: 14;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    animation: sparkFly 0.95s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes sparkFly {
+    0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx, 0), var(--dy, 0)) scale(.35); opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -305,7 +334,7 @@
 <div id="stars"></div>
 <div class="bg-layer" id="bgLayer"></div>
 
-<audio id="bgMusic" loop preload="auto" autoplay src="assets/birthday.mp3"></audio>
+<audio id="bgMusic" loop preload="auto" autoplay playsinline webkit-playsinline src="assets/birthday.mp3"></audio>
 <button class="music-btn" id="musicBtn" aria-label="背景音乐">🎵</button>
 
 <div class="stage">
@@ -483,7 +512,7 @@
   }
   function startMeteors() {
     spawnMeteor();
-    setInterval(spawnMeteor, 2600);
+    setInterval(spawnMeteor, 1200);
   }
 
   let blown = 0;
@@ -509,6 +538,40 @@
     }
   }
 
+  // 烟花爆炸
+  function explode(xPct, yPct) {
+    const colors = ['#ffd166', '#ff5f8f', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ffe27a'];
+    const cx = window.innerWidth * xPct / 100;
+    const cy = window.innerHeight * yPct / 100;
+    const N = 20;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const dist = 60 + Math.random() * 80;
+      const s = document.createElement('div');
+      s.className = 'fw-spark';
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      s.style.background = colors[i % colors.length];
+      s.style.setProperty('--dx', Math.cos(a) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * dist + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1100);
+    }
+  }
+  function launchFireworks(n = 6) {
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        const x = 12 + Math.random() * 76;
+        const y = 15 + Math.random() * 28;
+        const r = document.createElement('div');
+        r.className = 'fw';
+        r.style.left = x + '%';
+        document.body.appendChild(r);
+        setTimeout(() => { r.remove(); explode(x, y); }, 900);
+      }, i * 260);
+    }
+  }
+
   candleEls.forEach(c => {
     c.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -519,6 +582,8 @@
         launchConfetti(150);
         setTimeout(() => launchConfetti(100), 500);
         setTimeout(() => launchConfetti(80), 1000);
+        launchFireworks(6);
+        setTimeout(() => launchFireworks(5), 600);
         setTimeout(() => wishModal.classList.add('show'), 700);
       }
     });
@@ -547,20 +612,22 @@
   bgMusic.addEventListener('pause', syncBtn);
 
   function tryPlay() {
-    bgMusic.play().catch(() => {});
+    const p = bgMusic.play();
+    if (p) p.then(() => unlockMusic()).catch(() => {});
   }
 
-  // 尝试打开即自动播放；被浏览器拦截时，首次点击/触摸页面后自动起播
-  tryPlay();
+  const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
+  function unlockMusic() {
+    unlockEvents.forEach(ev => document.removeEventListener(ev, unlock));
+  }
   const unlock = () => {
-    tryPlay();
-    document.removeEventListener('pointerdown', unlock);
-    document.removeEventListener('touchstart', unlock);
-    document.removeEventListener('click', unlock);
+    const p = bgMusic.play();
+    if (p) p.then(() => unlockMusic()).catch(() => {});
   };
-  document.addEventListener('pointerdown', unlock);
-  document.addEventListener('touchstart', unlock);
-  document.addEventListener('click', unlock);
+
+  // 尝试打开即自动播放；被浏览器拦截时，每次点击/触摸页面都重试，播放成功后再解绑
+  tryPlay();
+  unlockEvents.forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
 
   musicBtn.addEventListener('click', (e) => {
     e.stopPropagation();
