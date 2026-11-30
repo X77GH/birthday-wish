@@ -249,6 +249,21 @@
   }
   .music-btn.playing { animation: spin 4s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 礼花彩带 */
+  .confetti {
+    position: fixed;
+    top: -20px;
+    z-index: 15;
+    width: 9px;
+    height: 14px;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) translateX(var(--dx, 0px)) rotate(720deg); opacity: .85; }
+  }
 </style>
 </head>
 <body>
@@ -404,6 +419,24 @@
   const wishModal = document.getElementById('wishModal');
   const candleEls = document.querySelectorAll('.candle');
 
+  // 满屏礼花
+  function launchConfetti(count = 90) {
+    const colors = ['#ff5f8f', '#ffd166', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ff9a9e', '#ffe27a'];
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[i % colors.length];
+      c.style.width = (6 + Math.random() * 6) + 'px';
+      c.style.height = (10 + Math.random() * 8) + 'px';
+      c.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      c.style.animationDuration = (2.6 + Math.random() * 2.4) + 's';
+      c.style.animationDelay = (Math.random() * 0.8) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 6000);
+    }
+  }
+
   candleEls.forEach(c => {
     c.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -411,6 +444,8 @@
       c.classList.add('out');
       blown++;
       if (blown === candleEls.length) {
+        launchConfetti(90);
+        setTimeout(() => launchConfetti(60), 500);
         setTimeout(() => wishModal.classList.add('show'), 700);
       }
     });
