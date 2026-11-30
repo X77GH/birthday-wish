@@ -10,7 +10,11 @@
   html, body { height: 100%; }
   body {
     font-family: "Noto Sans SC", -apple-system, "PingFang SC", sans-serif;
-    background: radial-gradient(circle at 50% 20%, #2a1650 0%, #160b33 55%, #07041a 100%);
+    background:
+      radial-gradient(ellipse 60% 40% at 22% 12%, rgba(126, 84, 214, .38), transparent 62%),
+      radial-gradient(ellipse 50% 35% at 82% 28%, rgba(80, 120, 220, .30), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 50% 85%, rgba(200, 80, 160, .18), transparent 60%),
+      radial-gradient(circle at 50% 20%, #2a1650 0%, #160b33 55%, #07041a 100%);
     overflow: hidden;
     color: #f3e9ff;
     position: relative;
@@ -24,9 +28,25 @@
     border-radius: 50%;
     animation: twinkle 2.2s ease-in-out infinite;
   }
+  .star.bright { box-shadow: 0 0 8px 2px rgba(255, 255, 255, .75), 0 0 14px 4px rgba(180, 200, 255, .35); }
   @keyframes twinkle {
     0%,100% { opacity: .15; transform: scale(.7); }
     50% { opacity: .95; transform: scale(1.15); }
+  }
+
+  /* 流星 */
+  .meteor {
+    position: absolute;
+    width: 130px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #fff, rgba(255,255,255,0));
+    animation: meteorFall linear forwards;
+    pointer-events: none;
+  }
+  @keyframes meteorFall {
+    0%   { transform: translate(0, 0) rotate(-32deg); opacity: 1; }
+    100% { transform: translate(-320px, 270px) rotate(-32deg); opacity: 0; }
   }
 
   /* 背景漂浮卡片氛围层 */
@@ -273,6 +293,7 @@
     pointer-events: none;
     animation: confettiFall linear forwards;
   }
+  .confetti.circle { border-radius: 50%; height: 9px; }
   @keyframes confettiFall {
     0%   { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 1; }
     100% { transform: translateY(110vh) translateX(var(--dx, 0px)) rotate(720deg); opacity: .85; }
@@ -432,11 +453,12 @@
   // 星河星星
   function buildStars() {
     const box = document.getElementById('stars');
-    const starColors = ['#ffffff', '#ffe9a8', '#cfe4ff', '#e8d8ff'];
-    for (let i = 0; i < 90; i++) {
+    const starColors = ['#ffffff', '#ffe9a8', '#cfe4ff', '#e8d8ff', '#ffd6e8'];
+    for (let i = 0; i < 150; i++) {
       const s = document.createElement('div');
-      s.className = 'star';
-      const size = 1 + Math.random() * 2.5;
+      const bright = Math.random() < 0.18;
+      s.className = 'star' + (bright ? ' bright' : '');
+      const size = bright ? 2.5 + Math.random() * 2 : 1 + Math.random() * 2.2;
       s.style.width = size + 'px';
       s.style.height = size + 'px';
       s.style.left = Math.random() * 100 + '%';
@@ -448,25 +470,42 @@
     }
   }
 
+  // 流星划过
+  function spawnMeteor() {
+    const box = document.getElementById('stars');
+    const m = document.createElement('div');
+    m.className = 'meteor';
+    m.style.left = (Math.random() * 60 + 30) + '%';
+    m.style.top = (Math.random() * 30) + '%';
+    m.style.animationDuration = (0.9 + Math.random() * 0.6) + 's';
+    box.appendChild(m);
+    setTimeout(() => m.remove(), 1600);
+  }
+  function startMeteors() {
+    spawnMeteor();
+    setInterval(spawnMeteor, 2600);
+  }
+
   let blown = 0;
   const wishModal = document.getElementById('wishModal');
   const candleEls = document.querySelectorAll('.candle');
 
   // 满屏礼花
-  function launchConfetti(count = 90) {
-    const colors = ['#ff5f8f', '#ffd166', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ff9a9e', '#ffe27a'];
+  function launchConfetti(count = 150) {
+    const colors = ['#ff5f8f', '#ffd166', '#7bdff2', '#c8b6ff', '#95e1d3', '#fff', '#ff9a9e', '#ffe27a', '#ff8fab', '#a0c4ff'];
     for (let i = 0; i < count; i++) {
       const c = document.createElement('div');
-      c.className = 'confetti';
+      const circle = Math.random() < 0.3;
+      c.className = 'confetti' + (circle ? ' circle' : '');
       c.style.left = Math.random() * 100 + '%';
       c.style.background = colors[i % colors.length];
-      c.style.width = (6 + Math.random() * 6) + 'px';
-      c.style.height = (10 + Math.random() * 8) + 'px';
-      c.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
-      c.style.animationDuration = (2.6 + Math.random() * 2.4) + 's';
-      c.style.animationDelay = (Math.random() * 0.8) + 's';
+      c.style.width = (6 + Math.random() * 7) + 'px';
+      c.style.height = circle ? (6 + Math.random() * 5) + 'px' : (10 + Math.random() * 9) + 'px';
+      c.style.setProperty('--dx', (Math.random() * 180 - 90) + 'px');
+      c.style.animationDuration = (2.4 + Math.random() * 2.6) + 's';
+      c.style.animationDelay = (Math.random() * 1) + 's';
       document.body.appendChild(c);
-      setTimeout(() => c.remove(), 6000);
+      setTimeout(() => c.remove(), 6500);
     }
   }
 
@@ -477,8 +516,9 @@
       c.classList.add('out');
       blown++;
       if (blown === candleEls.length) {
-        launchConfetti(90);
-        setTimeout(() => launchConfetti(60), 500);
+        launchConfetti(150);
+        setTimeout(() => launchConfetti(100), 500);
+        setTimeout(() => launchConfetti(80), 1000);
         setTimeout(() => wishModal.classList.add('show'), 700);
       }
     });
@@ -533,6 +573,7 @@
 
   buildBg();
   buildStars();
+  startMeteors();
   build();
 
   document.body.addEventListener('click', () => build());
